@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View post</title>
+
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{url_for('static',filename='navbar.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='toast.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='info.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='table.css')}}">
+</head>
+<body>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    
+    <nav class="navbar">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <a class="navbar-brand" href="#">TRUNG TÂM A+</a>
+            </div>
+            <ul class="nav navbar-nav">
+                <li>
+                    <a href="{{url_for('teacher.teacher_page')}}">Trang thông báo</a>
+                </li>
+                <li class="dropdown active">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Thời khóa biểu
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('teacher.teacher_calendar_page')}}">Lịch dạy</a></li>
+                    <li><a href="{{url_for('teacher.teacher_class_page')}}">Lớp của tôi</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="{{url_for('teacher.teacher_open_class_page')}}">Lớp còn trống</a>
+                </li>
+            </ul>
+                
+            <ul class="nav navbar-nav navbar-right">
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#"><span class="glyphicon glyphicon-user"></span>Welcome {{session.username}}
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('teacher.teacher_info_page')}}">Thông tin</a></li>
+                    <li><a href="{{url_for('edit.edit_password_page',next=request.url)}}">Đổi mật khẩu</a></li>
+                    <li><a href="{{url_for('logout.logout_page')}}">Đăng xuất</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <form method="POST">
+        <div class="form-card">
+            <h3>Điền điểm lớp [{{c.class_id}}] {{c.class_name}}</h3>
+
+            <div>
+                <b>Buổi chưa điền điểm:</b>
+                {% if missing_weeks %}
+                    {% for w in missing_weeks %}
+                        Tuần {{w.study_week}} - {{w.study_date}}{% if not loop.last %}, {% endif %}
+                    {% endfor %}
+                {% else %}
+                    Đã điền đủ
+                {% endif %}
+            </div>
+
+            <br>
+
+            <label>Tuần học</label>
+            <select name="week_select" onchange="changeWeek(this)">
+                {% for w in weeks %}
+                    <option value="{{w.study_week}}|{{w.study_date}}" {% if w.study_week==selected_week and w.study_date|string==selected_date %}selected{% endif %}>
+                        Tuần {{w.study_week}} - {{w.study_date}}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <input type="hidden" name="study_week" id="study_week" value="{{selected_week}}">
+            <input type="hidden" name="study_date" id="study_date" value="{{selected_date}}">
+
+            <label>Số ý BTVN</label>
+            <input type="number" name="total_homework_items" min="1" value="{{general.total_homework_items if general else ''}}" required>
+
+            <label>Tên bài học trên lớp</label>
+            <input type="text" name="lesson_name" value="{{general.lesson_name if general else ''}}" required>
+        </div>
+
+        <div class="table-wrap">
+    <table class="data-table">
+            <tr>
+                <th>Id học sinh</th>
+                <th>Tên học sinh</th>
+                <th>Số ý làm</th>
+                <th>Số ý đúng</th>
+                <th>Điểm</th>
+                <th>Bài sai</th>
+                <th>Bài thiếu</th>
+                <th>Nhận xét</th>
+            </tr>
+
+            {% for s in students %}
+            {% set old = result_map.get(s.student_id) %}
+            <tr>
+                <td>
+                    {{s.student_id}}
+                    <input type="hidden" name="student_id" value="{{s.student_id}}">
+                </td>
+                <td>{{s.student_name}}</td>
+                <td><input type="number" min="0" name="submitted_items_{{s.student_id}}" value="{{old.submitted_items if old else ''}}"></td>
+                <td><input type="number" min="0" name="correct_items_{{s.student_id}}" value="{{old.correct_items if old else ''}}" oninput="calculateGrades()"></td>
+                <td class="grade-preview">{{old.grade if old else ''}}</td>
+                <td><input type="text" name="wrong_exercises_{{s.student_id}}" value="{{old.wrong_exercises if old else ''}}"></td>
+                <td><input type="text" name="missing_exercises_{{s.student_id}}" value="{{old.missing_exercises if old else ''}}"></td>
+                <td><input type="text" name="feedback_{{s.student_id}}" value="{{old.feedback if old else ''}}"></td>
+            </tr>
+            {% endfor %}
+        </table>
+        </div>
+
+        <br>
+        <button type="submit" class="outside-btn" style="margin-left:5%">Lưu điểm</button>
+    </form>
+
+
+    <div id="toast" class="toast"></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <script>
+                (function(){
+                    const flashMessages = JSON.parse('{{ messages|tojson|safe }}');
+                    
+                    flashMessages.forEach(([category, message]) => {
+                        showToast(message, category);
+                    });
+                })();
+            </script>
+        {% endif %}
+    {% endwith %}
+    <script>
+    function changeWeek(select){
+        const value=select.value.split("|");
+        const studyWeek=value[0];
+        const studyDate=value[1];
+
+        window.location.href="{{url_for('teacher.teacher_fill_result_page',class_id=c.class_id)}}?study_week="+studyWeek+"&study_date="+studyDate;
+    }
+    </script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View post</title>
+
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{url_for('static',filename='navbar.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='toast.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='info.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='table.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='calendar.css')}}">
+</head>
+<body>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    
+    <nav class="navbar">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <a class="navbar-brand" href="#">TRUNG TÂM A+</a>
+            </div>
+            <ul class="nav navbar-nav">
+                <li>
+                    <a href="{{url_for('teacher.teacher_page')}}">Trang thông báo</a>
+                </li>
+                <li class="dropdown active">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Thời khóa biểu
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('teacher.teacher_calendar_page')}}">Lịch dạy</a></li>
+                    <li><a href="{{url_for('teacher.teacher_class_page')}}">Lớp của tôi</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="{{url_for('teacher.teacher_open_class_page')}}">Lớp còn trống</a>
+                </li>
+            </ul>
+                
+            <ul class="nav navbar-nav navbar-right">
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#"><span class="glyphicon glyphicon-user"></span>Welcome {{session.username}}
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('teacher.teacher_info_page')}}">Thông tin</a></li>
+                    <li><a href="{{url_for('edit.edit_password_page',next=request.url)}}">Đổi mật khẩu</a></li>
+                    <li><a href="{{url_for('logout.logout_page')}}">Đăng xuất</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="calendar-container">
+        <div class="calendar-header">
+            <a class="calendar-btn" href="{{url_for('teacher.teacher_calendar_page', month=prev_month, year=prev_year)}}">
+                << Tháng trước
+            </a>
+            <h2>{{teach_cal.month_name}}</h2>
+            <a class="calendar-btn" href="{{url_for('teacher.teacher_calendar_page', month=next_month, year=next_year)}}">
+                Tháng sau >>
+            </a>
+        </div>
+
+        <table class="calendar">
+            <thead>
+                <tr>
+                    <th class="weekdays">Thứ 2</th>
+                    <th class="weekdays">Thứ 3</th>
+                    <th class="weekdays">Thứ 4</th>
+                    <th class="weekdays">Thứ 5</th>
+                    <th class="weekdays">Thứ 6</th>
+                    <th class="weekdays">Thứ 7</th>
+                    <th class="weekdays">CN</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for week in teach_cal.month_days %}
+                <tr>
+                    {% for day in week %}
+                        {% if day == 0 %}
+                            <td class="empty"></td>
+                        {% else %}
+                            {% set date_key = "%04d-%02d-%02d"|format(year, month, day) %}
+
+                            <td class="{% if day == today %}today{% endif %} {% if date_key in schedule_by_date %}has-schedule{% endif %}"
+                                data-date="{{ date_key }}"
+                                data-schedules='{{ schedule_by_date.get(date_key, []) | tojson }}'>
+
+                                <span>{{ day }}</span>
+
+                                {% if date_key in schedule_by_date %}
+                                    <span class="schedule-dot"></span>
+                                {% endif %}
+                            </td>
+                        {% endif %}
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="schedule-detail">
+            <h3>Lịch dạy</h3>
+            <p id="selected-date">Chọn ngày có dấu chấm để xem lịch</p>
+            <div id="schedule-list"></div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <script>
+                (function(){
+                    const flashMessages = JSON.parse('{{ messages|tojson|safe }}');
+                    
+                    flashMessages.forEach(([category, message]) => {
+                        showToast(message, category);
+                    });
+                })();
+            </script>
+        {% endif %}
+    {% endwith %}
+
+</body>
+</html>

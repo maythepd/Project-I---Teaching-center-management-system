@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin</title>
+
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{url_for('static',filename='navbar.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='toast.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='table.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='info.css')}}">
+</head>
+<body>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    
+    <nav class="navbar">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <a class="navbar-brand" href="#">TRUNG TÂM A+</a>
+            </div>
+            <ul class="nav navbar-nav">
+                <li>
+                    <a href="{{url_for('student.student_page')}}">Trang thông báo</a>
+                </li>
+                <li class="dropdown active">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Lớp của tôi
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('student.student_class_page')}}">Danh sách lớp</a></li>
+                    <li><a href="{{url_for('student.student_result_page')}}">Kết quả học tập</a></li>
+                    </ul>
+                </li>
+            </ul>
+                
+            <ul class="nav navbar-nav navbar-right">
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#"><span class="glyphicon glyphicon-user"></span>Welcome {{session.username}}
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('student.student_info_page')}}">Thông tin</a></li>
+                    <li><a href="{{url_for('edit.edit_password_page',next=request.url)}}">Đổi mật khẩu</a></li>
+                    <li><a href="{{url_for('logout.logout_page')}}">Đăng xuất</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="all">
+        <div>Lịch sử chuyên cần:</div>
+    </div>
+    <div class="table-wrap">
+    <table class="data-table">
+        <tr>
+            <th>Năm học</th>
+            <th>Tuần</th>
+            <th>Ngày học</th>
+            <th>Trạng thái</th>
+        </tr>
+
+        {% for a in attendance_list %}
+        <tr>
+            <td>{{a.study_year}}</td>
+            <td>{{a.study_week}}</td>
+            <td>{{a.study_date}}</td>
+            <td>
+                {% if a.attended %}
+                    Có mặt
+                {% else %}
+                    Nghỉ
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    <div class="all">
+        <div>Bảng điểm</div>
+    </div>
+    <div class="table-wrap">
+    <table class="data-table">
+        <tr>
+            <th>Tên lớp học</th>
+            <th>Tuần học</th>
+            <th>Năm học</th>
+            <th>Ngày học</th>
+            <th>Bài học</th>
+            <th>Điểm</th>
+            <th>Nhận xét</th>
+            <th>Tổng BTVN</th>
+            <th>Đã nộp</th>
+            <th>Làm đúng</th>
+            <th>Bài sai</th>
+            <th>Bài thiếu</th>
+            <th>Trạng thái</th>
+        </tr>
+        {%for r in s_res%}
+        <tr>
+            <td>{{r.class_name}}</td>
+            <td>{{r.study_week}}</td>
+            <td>{{r.study_year}}</td>
+            <td>{{r.study_date}}</td>
+            <td>{{r.lesson_name}}</td>
+            <td>{{r.grade}}</td>
+            <td>{{r.feedback}}</td>
+            <td>{{r.total_homework_items}}</td>
+            <td>{{r.submitted_items}}</td>
+            <td>{{r.correct_items}}</td>
+            <td>{{r.wrong_exercises}}</td>
+            <td>{{r.missing_exercises}}</td>
+            <td>{{r.result_status}}</td>
+        </tr>
+        {%endfor%}
+    </table>
+    </div>
+    <div class="all">
+    {%for g in graphs%}
+        <div>Biểu đồ học tập năm {{g.year}}</div>
+        <img src="data:image/png;base64,{{g.graph}}">
+    {%endfor%}
+    </div>
+
+    <div id="toast" class="toast"></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <script>
+                (function(){
+                    const flashMessages = JSON.parse('{{ messages|tojson|safe }}');
+                    
+                    flashMessages.forEach(([category, message]) => {
+                        showToast(message, category);
+                    });
+                })();
+            </script>
+        {% endif %}
+    {% endwith %}
+
+</body>
+</html>

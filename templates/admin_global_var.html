@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin</title>
+
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{url_for('static',filename='navbar.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='toast.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='info.css')}}">
+</head>
+<body>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    
+    <nav class="navbar">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <a class="navbar-brand" href="#">TRUNG TÂM A+</a>
+            </div>
+            <ul class="nav navbar-nav">
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Thông báo
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('admin.admin_page')}}">Trang thông báo</a></li>
+                    <li><a href="{{url_for('admin.add_admin_post_page')}}">Đăng thông báo</a></li>
+                    <li><a href="{{url_for('admin.edit_admin_post_page')}}">Chỉnh sửa thông báo</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Quản lý lớp
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('admin.admin_class_page')}}">Danh sách lớp</a></li>
+                    <li><a href="{{url_for('admin.admin_student_page')}}">Danh sách học sinh</a></li>
+                    <li><a href="{{url_for('admin.admin_teacher_page')}}">Danh sách giáo viên</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Quản lý tài khoản
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('admin.account_list_page')}}">Danh sách tài khoản</a></li>
+                    <li><a href="{{url_for('admin.add_account_page')}}">Thêm tài khoản</a></li>
+                    </ul>
+                </li>
+                <li><a href="{{url_for('admin.admin_open_class_page')}}">Lớp còn trống</a></li>
+                <li class="active"><a href="{{url_for('admin.admin_global_var_page')}}">Cài đặt hệ thống</a></li>
+            </ul>
+                
+            <ul class="nav navbar-nav navbar-right">
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#"><span class="glyphicon glyphicon-user"></span>Welcome {{session.username}}
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('edit.edit_password_page',next=request.url)}}">Đổi mật khẩu</a></li>
+                    <li><a href="{{url_for('logout.logout_page')}}">Đăng xuất</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="all">
+    <div class="form_body">
+        <form class="box" method="POST" action="{{url_for('admin.update_global_var')}}">
+
+            <label>Năm học hiện tại</label>
+            <input type="number" name="study_year" value="{{global_vars.get('study_year','')}}" required>
+            <br><br>
+            <label>Tháng bắt đầu năm học</label>
+            <input type="number" name="study_year_start_month" min="1" max="12" value="{{global_vars.get('study_year_start_month','')}}" required>
+            <br><br>
+            <label>Ngày bắt đầu năm học</label>
+            <input type="number" name="study_year_start_day" min="1" max="31" value="{{global_vars.get('study_year_start_day','')}}" required>
+            <br><br>
+            <label>Tháng kết thúc năm học</label>
+            <input type="number" name="study_year_end_month" min="1" max="12" value="{{global_vars.get('study_year_end_month','')}}" required>
+            <br><br>
+            <label>Ngày kết thúc năm học</label>
+            <input type="number" name="study_year_end_day" min="1" max="31" value="{{global_vars.get('study_year_end_day','')}}" required>
+            <br><br>
+            <button type="submit">Lưu cài đặt</button>
+        </form>
+    </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <script>
+                (function(){
+                    const flashMessages = JSON.parse('{{ messages|tojson|safe }}');
+                    
+                    flashMessages.forEach(([category, message]) => {
+                        showToast(message, category);
+                    });
+                })();
+            </script>
+        {% endif %}
+    {% endwith %}
+
+</body>
+</html>

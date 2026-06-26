@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="{{url_for('static',filename='form.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='toast.css')}}">
+</head>
+<body>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+    <div class="form_body">
+        <div class="box">
+        <h1>Trung tâm A+</h1>
+        <h2>Đăng nhập</h2>
+
+        <form action="/" method="post">
+
+            <label>Tên đăng nhập</label>
+            <input type="text" name="username">
+
+            <br><br>
+
+            <label>Mật khẩu</label>
+            <input type="password" name="password">
+
+            <br><br>
+            
+            <button type="submit">Đăng nhập</button>
+
+        </form>
+    </div>
+    </div>
+    
+
+    <div id="toast" class="toast"></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <script>
+                (function(){
+                    const flashMessages = JSON.parse('{{ messages|tojson|safe }}');
+                            
+                    flashMessages.forEach(([category, message]) => {
+                        showToast(message, category);
+                    });
+                })();
+            </script>
+        {% endif %}
+    {% endwith %}
+</body>
+</html>

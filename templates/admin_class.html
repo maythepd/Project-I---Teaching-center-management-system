@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin</title>
+
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{url_for('static',filename='navbar.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='toast.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='table.css')}}">
+</head>
+<body>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    
+    <nav class="navbar">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <a class="navbar-brand" href="#">TRUNG TÂM A+</a>
+            </div>
+            <ul class="nav navbar-nav">
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Thông báo
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('admin.admin_page')}}">Trang thông báo</a></li>
+                    <li><a href="{{url_for('admin.add_admin_post_page')}}">Đăng thông báo</a></li>
+                    <li><a href="{{url_for('admin.edit_admin_post_page')}}">Chỉnh sửa thông báo</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown active">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Quản lý lớp
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('admin.admin_class_page')}}">Danh sách lớp</a></li>
+                    <li><a href="{{url_for('admin.admin_student_page')}}">Danh sách học sinh</a></li>
+                    <li><a href="{{url_for('admin.admin_teacher_page')}}">Danh sách giáo viên</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Quản lý tài khoản
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('admin.account_list_page')}}">Danh sách tài khoản</a></li>
+                    <li><a href="{{url_for('admin.add_account_page')}}">Thêm tài khoản</a></li>
+                    </ul>
+                </li>
+                <li><a href="{{url_for('admin.admin_open_class_page')}}">Lớp còn trống</a></li>
+                <li><a href="{{url_for('admin.admin_global_var_page')}}">Cài đặt hệ thống</a></li>
+            </ul>
+                
+            <ul class="nav navbar-nav navbar-right">
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#"><span class="glyphicon glyphicon-user"></span>Welcome {{session.username}}
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('edit.edit_password_page',next=request.url)}}">Đổi mật khẩu</a></li>
+                    <li><a href="{{url_for('logout.logout_page')}}">Đăng xuất</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="export-row">
+    <a href="{{url_for('export.export_excel_class')}}" class="export-btn">
+        Xuất file ra Excel
+    </a>
+    </div>
+
+    <div class="action-row">
+        <button type="submit" form="fixed-schedule-form" class="outside-btn">
+            Thêm lịch cố định
+        </button>
+
+        <div class="form-card">
+            <form id="fixed-schedule-form" action="{{url_for('admin.add_fixed_schedule')}}" method="post" class="admin-form">
+                <div class="form-group-custom">
+                    <label>Lớp học</label>
+                    <select name="class_id" required>
+                        <option value="">Chọn lớp</option>
+                        {% for c in classes %}
+                        <option value="{{c.class_id}}" data-rank="{{c.class_level_rank}}">
+                            {{c.class_name}} - Bậc {{c.class_level_rank}}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group-custom">
+                    <label>Giáo viên dạy</label>
+                    <select name="teacher_id" required>
+                        <option value="">Chọn giáo viên</option>
+                        {% for t in teachers %}
+                        <option value="{{t.teacher_id}}" data-rank="{{t.teacher_level_rank}}">
+                            {{t.teacher_id}} - {{t.teacher_name}} - Bậc {{t.teacher_level_rank}}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group-custom">
+                    <label>Thứ trong tuần</label>
+                    <select name="day_of_week" required>
+                        <option value="">Chọn thứ</option>
+                        <option value="1">Thứ 2</option>
+                        <option value="2">Thứ 3</option>
+                        <option value="3">Thứ 4</option>
+                        <option value="4">Thứ 5</option>
+                        <option value="5">Thứ 6</option>
+                        <option value="6">Thứ 7</option>
+                        <option value="7">Chủ nhật</option>
+                    </select>
+                </div>
+
+                <div class="form-group-custom">
+                    <label>Giờ bắt đầu</label>
+                    <input type="time" name="start_time" required>
+                </div>
+
+                <div class="form-group-custom">
+                    <label>Giờ kết thúc</label>
+                    <input type="time" name="end_time" required>
+                </div>
+
+                <div class="form-group-custom">
+                    <label>Ngày bắt đầu</label>
+                    <input type="date" name="start_date" value="{{ study_year_info.start_date }}">
+                </div>
+
+                <div class="form-group-custom">
+                    <label>Ngày kết thúc</label>
+                    <input type="date" name="end_date" value="{{ study_year_info.end_date }}">
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="action-row">
+        <button type="submit" form="change-teacher-form" class="outside-btn">
+            Đổi giáo viên
+        </button>
+
+        <div class="form-card">
+            <form id="change-teacher-form" action="{{url_for('admin.change_class_teacher')}}" method="post" class="admin-form">
+                <div class="form-group-custom">
+                    <label>Lớp học</label>
+                    <select name="class_id" id="change_class_id" required>
+                        <option value="">Chọn lớp</option>
+                        {% for c in classes %}
+                        <option value="{{c.class_id}}"
+                                data-rank="{{c.class_level_rank}}"
+                                data-teacher="{% if c.teacher_id %}[{{c.teacher_id}}] {{c.teacher_name}}{% else %}Chưa có giáo viên{% endif %}"
+                                data-schedules='{{ c.schedules|tojson }}'>
+                            {{c.class_name}} - Bậc {{c.class_level_rank}}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group-custom">
+                    <label>Giáo viên hiện tại</label>
+                    <input type="text" id="old_teacher" placeholder="Tự hiện sau khi chọn lớp" readonly>
+                </div>
+
+                <div class="form-group-custom">
+                    <label>Giáo viên mới</label>
+                    <select name="teacher_id" required>
+                        <option value="">Chọn giáo viên mới</option>
+                        {% for t in teachers %}
+                        <option value="{{t.teacher_id}}"
+                                data-rank="{{t.teacher_level_rank}}"
+                                data-schedules='{{ t.schedules|tojson }}'>
+                            {{t.teacher_id}} - {{t.teacher_name}} - Bậc {{t.teacher_level_rank}}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group-custom">
+                    <label>Ngày bắt đầu đổi</label>
+                    <input type="date" name="change_date" value="{{today}}">
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+    <table class="data-table">
+        <tr>
+            <th>Id</th>
+            <th>Tên lớp</th>
+            <th>Số học sinh</th>
+            <th>Giáo viên</th>
+            <th>Trạng thái</th>
+            <th>Bậc</th>
+            <th>Tài liệu</th>
+            <th>Đổi trạng thái</th>
+        </tr>
+        <form action="{{url_for('admin.add_class')}}" method="post">
+            <tr>
+                <td></td>
+                <td><input type="text" name="class_name" placeholder="Điền tên lớp (VD:6A,6C1)"></td>
+                <td></td>
+                <td>
+                    <select name="teacher_id">
+                        <option value="">Chưa chọn giáo viên</option>
+                        {% for t in teachers %}
+                        <option value="{{t.teacher_id}}" data-rank="{{t.teacher_level_rank}}">
+                            {{t.teacher_id}} - {{t.teacher_name}} - Bậc {{t.teacher_level_rank}}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </td>
+                <td></td>
+                <td>
+                    <select name="class_level_rank">
+                        <option value="">Tìm theo bậc</option>
+                        <option value="1">1 - Thường</option>
+                        <option value="2">2 - CLC</option>
+                        <option value="3">3 - Cận chuyên</option>
+                        <option value="4">4 - Chuyên</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="text" name="material_link" placeholder="Link tài liệu" required>
+                </td>
+                <td></td>
+                <td><button type="submit">Thêm lớp</button></td>
+            </tr>
+        </form>
+        <form action="{{url_for('admin.admin_class_page')}}" method="get">
+            <tr>
+                <td><input type="number" name="class_id" placeholder="Tìm theo id"></td>
+                <td><input type="text" name="class_name" placeholder="Tìm theo tên"></td>
+                <td><input type="number" name="number_of_student" placeholder="Tìm theo số học sinh"></td>
+                <td><input type="number" name="teacher_id" placeholder="Tìm theo id giáo viên"></td>
+                <td>
+                    <select name="class_status">
+                        <option value="">Tìm trạng thái</option>
+                        <option value="Đang diễn ra">Đang diễn ra</option>
+                        <option value="Đã kết thúc">Đã kết thúc</option>
+                    </select>
+                </td>
+                <td>
+                    <select name="class_level_rank">
+                        <option value="">Tìm theo bậc</option>
+                        <option value="1">Thường</option>
+                        <option value="2">CLC</option>
+                        <option value="3">Cận chuyên</option>
+                        <option value="4">Chuyên</option>
+                    </select>
+                </td>
+                <td></td>
+                <td></td>
+                <td><button type="submit">Tìm</button></td>
+            </tr>
+        </form>
+        {%for c in classes%}
+        <tr>
+            <td>{{c.class_id}}</td>
+            <td>{{c.class_name}}</td>
+            <td>{{c.number_of_student}}</td>
+            <td>
+                {% if c.teacher_id %}
+                    [{{c.teacher_id}}] {{c.teacher_name}}
+                {% else %}
+                    Chưa có giáo viên
+                {% endif %}
+            </td>
+            <td>{{c.class_status}}</td>
+            <td>{{c.class_level_rank}}</td>
+            <td>
+                {% if c.material_link %}
+                    <a href="{{c.material_link}}" target="_blank">Mở tài liệu</a>
+                {% else %}
+                    Chưa có
+                {% endif %}
+            </td>
+            <td>
+                <form method="POST" action="{{url_for('admin.update_class_status')}}">
+                    <input type="hidden" name="class_id" value="{{c.class_id}}">
+                    <select name="class_status">
+                        <option value="Đang diễn ra" {% if c.class_status=="Đang diễn ra" %}selected{% endif %}>Đang diễn ra</option>
+                        <option value="Đã kết thúc" {% if c.class_status=="Đã kết thúc" %}selected{% endif %}>Đã kết thúc</option>
+                    </select>
+                    <button type="submit">Lưu</button>
+                </form>
+            </td>
+            <td><a class="detail-link" href="{{url_for('admin.admin_class_info_page',class_id=c.class_id,next=request.url)}}">Chi tiết lớp</a></td>
+        </tr>
+        {%endfor%}
+    </table>
+    </div>
+    
+    <div id="toast" class="toast"></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <script>
+                (function(){
+                    const flashMessages = JSON.parse('{{ messages|tojson|safe }}');
+                    
+                    flashMessages.forEach(([category, message]) => {
+                        showToast(message, category);
+                    });
+                })();
+            </script>
+        {% endif %}
+    {% endwith %}
+
+</body>
+</html>

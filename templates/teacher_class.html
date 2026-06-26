@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin</title>
+
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{url_for('static',filename='navbar.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='toast.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='card.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='info.css')}}">
+</head>
+<body>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    
+    <nav class="navbar">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <a class="navbar-brand" href="#">TRUNG TÂM A+</a>
+            </div>
+            <ul class="nav navbar-nav">
+                <li>
+                    <a href="{{url_for('teacher.teacher_page')}}">Trang thông báo</a>
+                </li>
+                <li class="dropdown active">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Thời khóa biểu
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('teacher.teacher_calendar_page')}}">Lịch dạy</a></li>
+                    <li><a href="{{url_for('teacher.teacher_class_page')}}">Lớp của tôi</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="{{url_for('teacher.teacher_open_class_page')}}">Lớp còn trống</a>
+                </li>
+            </ul>
+                
+            <ul class="nav navbar-nav navbar-right">
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#"><span class="glyphicon glyphicon-user"></span>Welcome {{session.username}}
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('teacher.teacher_info_page')}}">Thông tin</a></li>
+                    <li><a href="{{url_for('edit.edit_password_page',next=request.url)}}">Đổi mật khẩu</a></li>
+                    <li><a href="{{url_for('logout.logout_page')}}">Đăng xuất</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="all"><h3>Lớp đang phụ trách</h3></div>
+
+    {% if my_classes %}
+    <div class="class-grid">
+        {% for c in my_classes %}
+        <div class="class-card">
+            <h3>[{{c.class_id}}] {{c.class_name}}</h3>
+            <p><b>Số học sinh:</b> {{c.number_of_student}}</p>
+            <p><b>Bậc lớp:</b> {{c.class_level_rank}}</p>
+
+            <div class="class-actions">
+                <a class="btn btn-info btn-sm"
+                href="{{url_for('teacher.teacher_class_info_page', class_id=c.class_id, next=request.url)}}">
+                    Bảng điểm
+                </a>
+
+                <a class="btn btn-primary btn-sm"
+                href="{{url_for('teacher.teacher_fill_result_page', class_id=c.class_id, next=request.url)}}">
+                    Điền điểm
+                </a>
+
+                {% if c.material_link %}
+                <a class="btn btn-success btn-sm"
+                href="{{c.material_link}}" target="_blank">
+                    Tài liệu
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>Chưa có lớp đang phụ trách</p>
+    {% endif %}
+
+    <div class="all"><h3>Buổi dạy hôm nay</h3></div>
+
+    <div class="class-card-container">
+        {% for c in class_list %}
+        <div class="class-card">
+            <div class="class-card-header">
+                <div>
+                    <h3>[{{c.class_id}}] {{c.class_name}}</h3>
+                    <p>Bậc lớp: {{c.class_level_name}}</p>
+                    <p>
+                        {{c.schedule_type}} - {{c.study_date}} - {{c.start_time}} - {{c.end_time}}
+                    </p>
+                </div>
+                <div class="student-badge">
+                    {{c.number_of_student}} học sinh
+                </div>
+            </div>
+
+            <div class="class-card-actions">
+                <a class="btn btn-primary btn-sm" href="{{url_for('teacher.teacher_fill_result_page',class_id=c.class_id,next=request.url)}}">Điền điểm</a>
+
+                {% if c.schedule_type != "Dạy thay" %}
+                <a class="btn btn-info btn-sm" href="{{url_for('teacher.teacher_class_info_page', class_id=c.class_id, next=request.url)}}">Bảng điểm</a>
+                {% endif %}
+
+                <a class="btn btn-warning btn-sm" href="{{ url_for('teacher.teacher_attendance_page', class_id=c.class_id, study_date=c.study_date, start_time=c.start_time, end_time=c.end_time) }}">Điểm danh</a>
+
+                {% if c.material_link %}
+                <a class="btn btn-success btn-sm" href="{{c.material_link}}" target="_blank">Tài liệu</a>
+                {% else %}
+                <button class="btn btn-default btn-sm" disabled>Chưa có tài liệu</button>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div id="toast" class="toast"></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <script>
+                (function(){
+                    const flashMessages = JSON.parse('{{ messages|tojson|safe }}');
+                    
+                    flashMessages.forEach(([category, message]) => {
+                        showToast(message, category);
+                    });
+                })();
+            </script>
+        {% endif %}
+    {% endwith %}
+
+</body>
+</html>

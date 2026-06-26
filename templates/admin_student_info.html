@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View post</title>
+
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{url_for('static',filename='navbar.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='toast.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='info.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='table.css')}}">
+</head>
+<body>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    
+    <nav class="navbar">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <a class="navbar-brand" href="#">TRUNG TÂM A+</a>
+            </div>
+            <ul class="nav navbar-nav">
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Thông báo
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('admin.admin_page')}}">Trang thông báo</a></li>
+                    <li><a href="{{url_for('admin.add_admin_post_page')}}">Đăng thông báo</a></li>
+                    <li><a href="{{url_for('admin.edit_admin_post_page')}}">Chỉnh sửa thông báo</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Quản lý lớp
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('admin.admin_class_page')}}">Danh sách lớp</a></li>
+                    <li><a href="{{url_for('admin.admin_student_page')}}">Danh sách học sinh</a></li>
+                    <li><a href="{{url_for('admin.admin_teacher_page')}}">Danh sách giáo viên</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Quản lý tài khoản
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('admin.account_list_page')}}">Danh sách tài khoản</a></li>
+                    <li><a href="{{url_for('admin.add_account_page')}}">Thêm tài khoản</a></li>
+                    </ul>
+                </li>
+                <li><a href="{{url_for('admin.admin_open_class_page')}}">Lớp còn trống</a></li>
+                <li><a href="{{url_for('admin.admin_global_var_page')}}">Cài đặt hệ thống</a></li>
+            </ul>
+                
+            <ul class="nav navbar-nav navbar-right">
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#"><span class="glyphicon glyphicon-user"></span>Welcome {{session.username}}
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('edit.edit_password_page',next=request.url)}}">Đổi mật khẩu</a></li>
+                    <li><a href="{{url_for('logout.logout_page')}}">Đăng xuất</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+    <a href="{{request.args.get('next') or url_for('admin.admin_student_page')}}" style="margin-left:2%">Quay lại<<</a>
+    <div class="all">
+        <div>Id học sinh: {{s.student_id}}</div>
+        <div>
+            Lớp đang học:
+            {% if s.class_id %}
+                [{{s.class_id}}] {{s.class_name}}
+            {% else %}
+                Chưa có lớp
+            {% endif %}
+        </div>
+        <div>Tên học sinh: {{s.student_name}}</div>
+        <div>Ngày sinh: {{s.dob}}</div>
+        <div>Giới tính: {{s.gender}}</div>
+        <div>SĐT: {{s.phone_number}}</div>
+        <div>Email: {{s.email}}</div>
+        <div>Id tài khoản: {{s.student_acc}}</div>
+        <div>Trạng thái: {{s.student_status}}</div>
+        <div>Kết quả học tập:</div>
+    </div>
+    <div class="table-wrap">
+    <table class="data-table">
+        <tr>
+            <th>Tên lớp học</th>
+            <th>Tuần học</th>
+            <th>Năm học</th>
+            <th>Điểm</th>
+            <th>Nhận xét</th>
+            <th>Trạng thái</th>
+        </tr>
+        {%for r in s_res%}
+        <tr>
+            <td>{{r.class_name}}</td>
+            <td>{{r.study_week}}</td>
+            <td>{{r.study_year}}</td>
+            <td>{{r.grade}}</td>
+            <td>{{r.feedback}}</td>
+            <td>{{r.result_status}}</td>
+        </tr>
+        {%endfor%}
+    </table>
+    </div>
+    <div class="all">
+        <div>Thời gian học của lớp:</div>
+    </div>
+    <div class="table-wrap">
+    <table class="data-table">
+        <tr>
+            <th>Thứ</th>
+            <th>Giờ bắt đầu</th>
+            <th>Giờ kết thúc</th>
+            <th>Ngày bắt đầu</th>
+            <th>Ngày kết thúc</th>
+        </tr>
+
+        {% for sc in class_schedules %}
+        <tr>
+            <td>{{sc.day_of_week}}</td>
+            <td>{{sc.start_time}}</td>
+            <td>{{sc.end_time}}</td>
+            <td>{{sc.start_date}}</td>
+            <td>{{sc.end_date}}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <script>
+                (function(){
+                    const flashMessages = JSON.parse('{{ messages|tojson|safe }}');
+                    
+                    flashMessages.forEach(([category, message]) => {
+                        showToast(message, category);
+                    });
+                })();
+            </script>
+        {% endif %}
+    {% endwith %}
+</body>
+</html>

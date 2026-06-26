@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin</title>
+
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{url_for('static',filename='navbar.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='toast.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='card.css')}}">
+</head>
+<body>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    
+    <nav class="navbar">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <a class="navbar-brand" href="#">TRUNG TÂM A+</a>
+            </div>
+            <ul class="nav navbar-nav">
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Thông báo
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('admin.admin_page')}}">Trang thông báo</a></li>
+                    <li><a href="{{url_for('admin.add_admin_post_page')}}">Đăng thông báo</a></li>
+                    <li><a href="{{url_for('admin.edit_admin_post_page')}}">Chỉnh sửa thông báo</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Quản lý lớp
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('admin.admin_class_page')}}">Danh sách lớp</a></li>
+                    <li><a href="{{url_for('admin.admin_student_page')}}">Danh sách học sinh</a></li>
+                    <li><a href="{{url_for('admin.admin_teacher_page')}}">Danh sách giáo viên</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Quản lý tài khoản
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('admin.account_list_page')}}">Danh sách tài khoản</a></li>
+                    <li><a href="{{url_for('admin.add_account_page')}}">Thêm tài khoản</a></li>
+                    </ul>
+                </li>
+                <li class="active"><a href="{{url_for('admin.admin_open_class_page')}}">Lớp còn trống</a></li>
+                <li><a href="{{url_for('admin.admin_global_var_page')}}">Cài đặt hệ thống</a></li>
+            </ul>
+                
+            <ul class="nav navbar-nav navbar-right">
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#"><span class="glyphicon glyphicon-user"></span>Welcome {{session.username}}
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('edit.edit_password_page',next=request.url)}}">Đổi mật khẩu</a></li>
+                    <li><a href="{{url_for('logout.logout_page')}}">Đăng xuất</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+     <div class="quest-container">
+        <h2>Quản lý đơn xin nghỉ / lớp trống</h2>
+
+        {% if requests %}
+            <div class="quest-grid">
+                {% for r in requests %}
+                <div class="quest-card">
+                    <div class="quest-top">
+                        <div>
+                            <h3>[{{r.class_id}}] {{r.class_name}}</h3>
+                            <p class="quest-time">{{r.request_date}} - {{r.start_time}} - {{r.end_time}}</p>
+                        </div>
+
+                        {% if r.request_status == "Chờ duyệt" %}
+                            <span class="quest-badge wait">Chờ duyệt</span>
+                        {% elif r.request_status == "Đã mở quest" %}
+                            <span class="quest-badge open">Đã mở quest</span>
+                        {% elif r.request_status == "Đã nhận dạy thay" %}
+                            <span class="quest-badge accepted">Đã nhận dạy thay</span>
+                        {% elif r.request_status == "Đã duyệt dạy thay" %}
+                            <span class="quest-badge approved">Đã duyệt dạy thay</span>
+                        {% elif r.request_status == "Đã duyệt nghỉ" %}
+                            <span class="quest-badge absence">Đã duyệt nghỉ</span>
+                        {% elif r.request_status == "Từ chối" %}
+                            <span class="quest-badge rejected">Từ chối</span>
+                        {% else %}
+                            <span class="quest-badge">{{r.request_status}}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="quest-info">
+                        <div><b>Giáo viên xin nghỉ:</b> {{r.teacher_name}}</div>
+                        <div><b>Giáo viên nhận thay:</b> {{r.substitute_name if r.substitute_name else "Chưa có"}}</div>
+                        <div><b>Hạn nhận:</b> {{r.open_until}}</div>
+                        {% if r.expired %}
+                            <div class="quest-expired">
+                                Đã quá hạn. Hãy duyệt nghỉ.
+                            </div>
+                        {% endif %}
+                        <div><b>Lý do:</b> {{r.reason}}</div>
+                    </div>
+
+                    <div class="admin-quest-actions">
+                        {% if r.request_status == "Chờ duyệt" %}
+                            <form method="POST" action="{{url_for('admin.admin_open_quest',request_id=r.request_id)}}">
+                                <button type="submit" class="quest-btn">Đồng ý mở quest</button>
+                            </form>
+
+                            <form method="POST" action="{{url_for('admin.admin_reject_absence',request_id=r.request_id)}}">
+                                <button type="submit" class="quest-btn danger">Từ chối</button>
+                            </form>
+
+                        {% elif r.request_status == "Đã mở quest" %}
+                            <form method="POST" action="{{url_for('admin.admin_expire_open_class',request_id=r.request_id)}}">
+                                <input type="date" name="makeup_date" required>
+                                <input type="time" name="makeup_start_time" required>
+                                <input type="time" name="makeup_end_time" required>
+                                <button type="submit" class="quest-btn warning">Duyệt nghỉ + xếp lịch bù</button>
+                            </form>
+
+                        {% elif r.request_status == "Đã nhận dạy thay" %}
+                            <form method="POST" action="{{url_for('admin.admin_approve_substitute',request_id=r.request_id)}}">
+                                <button type="submit" class="quest-btn">Duyệt dạy thay</button>
+                            </form>
+
+                            <form method="POST" action="{{ url_for('admin.admin_reject_substitute', request_id=r.request_id) }}">
+                                <button type="submit" class="quest-btn danger">Từ chối người dạy thay</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-quest">
+                Hiện chưa có đơn xin nghỉ hoặc lớp trống.
+            </div>
+        {% endif %}
+    </div>
+
+    
+    <div id="toast" class="toast"></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <script>
+                (function(){
+                    const flashMessages = JSON.parse('{{ messages|tojson|safe }}');
+                    
+                    flashMessages.forEach(([category, message]) => {
+                        showToast(message, category);
+                    });
+                })();
+            </script>
+        {% endif %}
+    {% endwith %}
+
+</body>
+</html>

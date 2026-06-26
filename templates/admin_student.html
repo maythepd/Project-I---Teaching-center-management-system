@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin</title>
+
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{url_for('static',filename='navbar.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='toast.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='table.css')}}">
+</head>
+<body>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    
+    <nav class="navbar">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <a class="navbar-brand" href="#">TRUNG TÂM A+</a>
+            </div>
+            <ul class="nav navbar-nav">
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Thông báo
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('admin.admin_page')}}">Trang thông báo</a></li>
+                    <li><a href="{{url_for('admin.add_admin_post_page')}}">Đăng thông báo</a></li>
+                    <li><a href="{{url_for('admin.edit_admin_post_page')}}">Chỉnh sửa thông báo</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown active">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Quản lý lớp
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('admin.admin_class_page')}}">Danh sách lớp</a></li>
+                    <li><a href="{{url_for('admin.admin_student_page')}}">Danh sách học sinh</a></li>
+                    <li><a href="{{url_for('admin.admin_teacher_page')}}">Danh sách giáo viên</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Quản lý tài khoản
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('admin.account_list_page')}}">Danh sách tài khoản</a></li>
+                    <li><a href="{{url_for('admin.add_account_page')}}">Thêm tài khoản</a></li>
+                    </ul>
+                </li>
+                <li><a href="{{url_for('admin.admin_open_class_page')}}">Lớp còn trống</a></li>
+                <li><a href="{{url_for('admin.admin_global_var_page')}}">Cài đặt hệ thống</a></li>
+            </ul>
+                
+            <ul class="nav navbar-nav navbar-right">
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#"><span class="glyphicon glyphicon-user"></span>Welcome {{session.username}}
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('edit.edit_password_page',next=request.url)}}">Đổi mật khẩu</a></li>
+                    <li><a href="{{url_for('logout.logout_page')}}">Đăng xuất</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="export-row">
+    <a href="{{url_for('export.export_excel_student')}}" class="export-btn">
+        Xuất file ra Excel
+    </a>
+    </div>
+
+    <div class="table-wrap">
+    <table class="data-table">
+        <tr>
+            <th>Id</th>
+            <th>Tên học sinh</th>
+            <th>Tuổi</th>
+            <th>Giới tính</th>
+            <th>Số điện thoại</th>
+            <th>Email</th>
+            <th>Lớp học</th>
+            <th>Id tài khoản</th>
+            <th>Trạng thái</th>
+            <th>Bậc</th>
+            <th>Assign lớp</th>
+            <th>Đổi trạng thái</th>
+        </tr>
+        <form action="{{url_for('admin.add_student')}}" method="post">
+            <tr>
+                <td></td>
+                <td><input type="text" name="student_name" placeholder="Điền tên học sinh" required></td>
+                <td><input type="date" name="dob"></td>
+                <td>
+                    <select name="gender">
+                        <option value="">Giới tính</option>
+                        <option value="Nam">Nam</option>
+                        <option value="Nữ">Nữ</option>
+                    </select>
+                </td>
+                <td><input type="text" name="phone_number" placeholder="Điền SĐT học sinh" required></td>
+                <td><input type="email" name="email" placeholder="Email"></td>
+                <td>
+                    <select name="class_id">
+                        <option value="">Chưa assign lớp</option>
+                        {% for c in classes %}
+                        <option value="{{c.class_id}}" data-rank="{{c.class_level_rank}}">
+                            {{c.class_name}} - Bậc {{c.class_level_rank}}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </td>
+                <td>
+                    <select name="student_acc" required>
+                        <option value="">Chọn tài khoản học sinh</option>
+                        {% for acc in student_accounts %}
+                        <option value="{{acc[0]}}">
+                            {{acc[0]}} - {{acc[1]}}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </td>
+                <td></td>
+                <td>
+                    <select name="student_level_rank" required>
+                        <option value="1">Thường</option>
+                        <option value="2">CLC</option>
+                        <option value="3">Cận chuyên</option>
+                        <option value="4">Chuyên</option>
+                    </select>
+                </td>
+                <td></td>
+                <td></td>
+                <td><button type="submit">Thêm học sinh</button></td>
+            </tr>
+        </form>
+
+        <form action="{{url_for('admin.admin_student_page')}}" method="get">
+            <tr>
+                <td><input type="text" name="student_id" placeholder="Tìm theo id"></td>
+                <td><input type="text" name="student_name" placeholder="Tìm theo tên"></td>
+                <td><input type="number" name="age" placeholder="Tìm theo tuổi"></td>
+                <td>
+                    <select name="gender">
+                        <option value="">Tìm theo giới tính</option>
+                        <option value="Nam">Nam</option>
+                        <option value="Nữ">Nữ</option>
+                    </select>
+                </td>
+                <td><input type="text" name="phone_number" placeholder="Tìm theo SĐT"></td>
+                <td><input type="email" name="email" placeholder="Tìm theo email"></td>
+                <td><input type="number" name="class_id" placeholder="Tìm theo id lớp"></td>
+                <td><input type="number" name="student_acc" placeholder="Tìm theo id tài khoản"></td>
+                <td>
+                    <select name="student_status">
+                        <option value="">Tìm trạng thái</option>
+                        <option value="Đang học">Đang học</option>
+                        <option value="Đã nghỉ">Đã nghỉ</option>
+                    </select>
+                </td>
+                <td>
+                    <select name="student_level_rank">
+                        <option value="">Tìm theo bậc</option>
+                        <option value="1">Thường</option>
+                        <option value="2">CLC</option>
+                        <option value="3">Cận chuyên</option>
+                        <option value="4">Chuyên</option>
+                    </select>
+                </td>
+                <td></td>
+                <td></td>
+                <td><button type="submit">Tìm</button></td>
+            </tr>
+        </form>
+
+        {%for s in students%}
+        <tr>
+            <td>{{s.student_id}}</td>
+            <td>{{s.student_name}}</td>
+            <td>{{s.age}}</td>
+            <td>{{s.gender}}</td>
+            <td>{{s.phone_number}}</td>
+            <td>{{s.email}}</td>
+            <td>
+                {% if s.class_id %}
+                    [{{s.class_id}}] {{s.class_name}}
+                {% else %}
+                    Chưa có lớp
+                {% endif %}
+            </td>
+            <td>{{s.student_acc}}</td>
+            <td>{{s.student_status}}</td>
+            <td>
+                {% if s.student_level_rank == 1 %}
+                    Thường
+                {% elif s.student_level_rank == 2 %}
+                    CLC
+                {% elif s.student_level_rank == 3 %}
+                    Cận chuyên
+                {% elif s.student_level_rank == 4 %}
+                    Chuyên
+                {% endif %}
+            </td>
+            <td>
+                <form action="{{url_for('admin.assign_student_to_class')}}" method="post">
+                    <input type="hidden" name="student_id" value="{{s.student_id}}">
+                    <select name="class_id">
+                        {% if s.class_id %}
+                            <option value="{{s.class_id}}" selected>
+                                Lớp hiện tại: [{{s.class_id}}] {{s.class_name}}
+                            </option>
+                            <option value="">Bỏ assign lớp</option>
+                        {% else %}
+                            <option value="" selected>Chưa assign lớp</option>
+                        {% endif %}
+
+                        {% for c in classes %}
+                            {% if c.class_id != s.class_id and c.class_level_rank == s.student_level_rank %}
+                            <option value="{{c.class_id}}">
+                                {{c.class_id}} - {{c.class_name}} - Bậc {{c.class_level_rank}}
+                            </option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                    <button type="submit" style="border:0.5px solid;border-color:black">Lưu</button>
+                </form>
+            </td>
+            <td>
+                <form method="POST" action="{{url_for('admin.update_student_status')}}">
+                    <input type="hidden" name="student_id" value="{{s.student_id}}">
+                    <select name="student_status">
+                        <option value="Đang học" {% if s.student_status=="Đang học" %}selected{% endif %}>Đang học</option>
+                        <option value="Đã nghỉ" {% if s.student_status=="Đã nghỉ" %}selected{% endif %}>Đã nghỉ</option>
+                    </select>
+                    <button type="submit">Lưu</button>
+                </form>
+            </td>
+            <td><a class="detail-link" href="{{url_for('admin.admin_student_info_page',student_id=s.student_id,next=request.url)}}">Chi tiết học sinh</a></td>
+        </tr>
+        {%endfor%}
+    </table>
+    </div>
+    
+    <div id="toast" class="toast"></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <script>
+                (function(){
+                    const flashMessages = JSON.parse('{{ messages|tojson|safe }}');
+                    
+                    flashMessages.forEach(([category, message]) => {
+                        showToast(message, category);
+                    });
+                })();
+            </script>
+        {% endif %}
+    {% endwith %}
+
+</body>
+</html>

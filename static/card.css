@@ -1,0 +1,215 @@
+.class-card-container{
+    width:90%;
+    margin:30px auto;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:20px;
+}
+
+.class-card{
+    background:#fff;
+    border:1px solid #d1d5db;
+    border-left:6px solid #253b80;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.08);
+}
+
+.class-card-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:15px;
+}
+
+.class-card h3{
+    margin:0;
+    color:#253b80;
+    font-weight:700;
+}
+
+.class-card p{
+    margin-top:8px;
+    color:#555;
+}
+
+.student-badge{
+    background:#7b8eca;
+    color:#fff;
+    padding:8px 12px;
+    border-radius:20px;
+    white-space:nowrap;
+}
+.class-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:14px;
+}
+
+.class-actions .btn{
+    min-width:95px;
+    height:36px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:600;
+    border-radius:7px;
+    text-decoration:none;
+}
+
+.class-card-actions{
+    margin-top:20px;
+    display:flex;
+    gap:10px;
+    flex-wrap:nowrap;
+}
+
+.class-card-actions a,
+.class-card-actions button{
+    flex:1;
+    height:38px;
+    border-radius:6px;
+    border:1px solid #253b80;
+    background:#253b80;
+    color:#fff;
+    text-decoration:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:14px;
+}
+
+.class-card-actions button{
+    background:#ccc;
+    border-color:#ccc;
+    cursor:not-allowed;
+}
+.quest-container{
+    width:90%;
+    margin:30px auto;
+    font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.quest-container h2{
+    color:#253b80;
+    font-weight:700;
+    margin-bottom:20px;
+}
+
+.quest-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(330px,1fr));
+    gap:20px;
+}
+
+.quest-card{
+    background:#fff;
+    border:1px solid #d1d5db;
+    border-left:6px solid #253b80;
+    border-radius:14px;
+    padding:20px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.08);
+}
+
+.quest-top{
+    display:flex;
+    justify-content:space-between;
+    gap:15px;
+    align-items:flex-start;
+}
+
+.quest-card h3{
+    margin:0;
+    color:#253b80;
+    font-weight:700;
+}
+
+.quest-time{
+    margin-top:8px;
+    color:#555;
+}
+
+.quest-badge{
+    background:#253b80;
+    color:#fff;
+    padding:7px 12px;
+    border-radius:20px;
+    white-space:nowrap;
+    font-size:13px;
+}
+
+.quest-badge.wait{
+    background:#f0ad4e;
+}
+
+.quest-badge.accepted{
+    background:#5cb85c;
+}
+
+.quest-info{
+    margin-top:15px;
+    color:#253b80;
+    line-height:1.8;
+}
+
+.quest-btn{
+    width:100%;
+    height:38px;
+    margin-top:15px;
+    border:0;
+    border-radius:6px;
+    background:#253b80;
+    color:#fff;
+    font-weight:600;
+}
+
+.quest-btn:hover{
+    opacity:0.9;
+}
+
+.quest-btn.danger{
+    background:#c9302c;
+}
+
+.quest-btn.warning{
+    background:#f0ad4e;
+}
+
+.admin-quest-actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.empty-quest{
+    background:#fff;
+    border:1px solid #d1d5db;
+    border-radius:12px;
+    padding:25px;
+    color:#253b80;
+    text-align:center;
+}
+.quest-badge.open{
+    background:#f0ad4e;
+}
+
+.quest-badge.approved{
+    background:#5cb85c;
+}
+
+.quest-badge.absence{
+    background:#ff9800;
+}
+
+.quest-badge.rejected{
+    background:#d9534f;
+}
+.quest-expired{
+    margin-top:8px;
+    padding:8px 10px;
+    border-radius:8px;
+    background:#fff3cd;
+    color:#856404;
+    font-weight:600;
+}

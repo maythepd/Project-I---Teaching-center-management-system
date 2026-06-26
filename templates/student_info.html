@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View post</title>
+
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{url_for('static',filename='navbar.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='toast.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='info.css')}}">
+</head>
+<body>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    
+    <nav class="navbar">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <a class="navbar-brand" href="#">TRUNG TÂM A+</a>
+            </div>
+            <ul class="nav navbar-nav">
+                <li>
+                    <a href="{{url_for('student.student_page')}}">Trang thông báo</a>
+                </li>
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Lớp của tôi
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('student.student_class_page')}}">Danh sách lớp</a></li>
+                    <li><a href="{{url_for('student.student_result_page')}}">Kết quả học tập</a></li>
+                    </ul>
+                </li>
+            </ul>
+                
+            <ul class="nav navbar-nav navbar-right">
+                <li class="dropdown active">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#"><span class="glyphicon glyphicon-user"></span>Welcome {{session.username}}
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('student.student_info_page')}}">Thông tin</a></li>
+                    <li><a href="{{url_for('edit.edit_password_page',next=request.url)}}">Đổi mật khẩu</a></li>
+                    <li><a href="{{url_for('logout.logout_page')}}">Đăng xuất</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="all">
+        <div>Id học sinh: {{s.student_id}}</div>
+        <div>Lớp đang học: {{s.class_id}}</div>
+        <div>Tên học sinh: {{s.student_name}}</div>
+        <div>Ngày sinh: {{s.dob}}</div>
+        <div>Giới tính: {{s.gender}}</div>
+        <div>SĐT: {{s.phone_number}}</div>
+        <div>Email: {{s.email}}</div>
+        <div>Id tài khoản: {{s.student_acc}}</div>
+        <div>Trạng thái: {{s.student_status}}</div>
+        <div>Bậc: {{s.student_level_name}}</div>
+    </div>
+
+    <div style="margin-top:10px;margin-left:5%;margin-bottom:10px;">
+    <a href="{{url_for('student.edit_student_info_page')}}" style="padding:5px;font-size:16px;color:#253b80;border-radius:5px;background-color:#fff;border-color:#7b8eca;border:1px solid">
+        Cập nhật thông tin
+    </a>
+    </div>
+
+
+    <div id="toast" class="toast"></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <script>
+                (function(){
+                    const flashMessages = JSON.parse('{{ messages|tojson|safe }}');
+                    
+                    flashMessages.forEach(([category, message]) => {
+                        showToast(message, category);
+                    });
+                })();
+            </script>
+        {% endif %}
+    {% endwith %}
+</body>
+</html>

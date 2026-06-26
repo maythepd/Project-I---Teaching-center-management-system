@@ -1,0 +1,198 @@
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #f4f7fb;
+    margin: 0;
+    padding: 0;
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.calendar-btn {
+    padding: 10px 16px;
+    background-color: #2563eb;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.calendar-btn:hover {
+    background-color: #1d4ed8;
+    color: white;
+    text-decoration: none;
+}
+
+.calendar-container {
+    width: 80%;
+    max-width: 900px;
+    margin: 40px auto;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.calendar-container > h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 28px;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.calendar {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.calendar th {
+    background-color: #2563eb;
+    color: white;
+    padding: 14px 0;
+    text-align: center;
+    font-weight: 600;
+    border: 1px solid #e5e7eb;
+}
+
+.calendar td {
+    height: 90px;
+    padding: 10px;
+    text-align: left;
+    vertical-align: top;
+    font-size: 16px;
+    font-weight: 500;
+    color: #374151;
+    border: 1px solid #e5e7eb;
+    background-color: #ffffff;
+    transition: 0.2s ease;
+}
+
+.calendar td:hover {
+    background-color: #eff6ff;
+    cursor: pointer;
+}
+
+.calendar td.empty {
+    background-color: #f3f4f6;
+    cursor: default;
+}
+
+.calendar td.empty:hover {
+    background-color: #f3f4f6;
+}
+
+.calendar td.today {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+    font-weight: 700;
+    position: relative;
+}
+
+.calendar td.today::after {
+    content: "Today";
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+    color: #2563eb;
+    font-weight: 600;
+}
+.schedule-dot {
+    width: 9px;
+    height: 9px;
+    background-color: #f0ad4e;
+    border-radius: 50%;
+    display: block;
+    margin-top: 8px;
+}
+
+.has-schedule {
+    cursor: pointer;
+}
+
+.schedule-detail {
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: white;
+}
+
+.schedule-item {
+    padding: 10px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+@media (max-width: 768px) {
+    .calendar-container {
+        width: 95%;
+        padding: 15px;
+    }
+
+    .calendar td {
+        height: 65px;
+        font-size: 14px;
+        padding: 6px;
+    }
+
+    .calendar-container h2 {
+        font-size: 22px;
+    }
+}
+.absence-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:140px;
+    height:34px;
+    margin-top:8px;
+    padding:0 10px;
+    border-radius:6px;
+    border:0;
+    color:#fff;
+    font-size:13px;
+    font-weight:600;
+    text-decoration:none;
+}
+
+.absence-btn:hover{
+    color:#fff;
+    text-decoration:none;
+    opacity:0.9;
+}
+
+.absence-none{
+    background:#f0ad4e;
+}
+
+.absence-waiting{
+    background:#337ab7;
+}
+
+.absence-open{
+    background:#f0ad4e;
+}
+
+.absence-substitute{
+    background:#7b4dcc;
+}
+
+.absence-approved{
+    background:#5cb85c;
+}
+
+.absence-absence{
+    background:#ff9800;
+}
+
+.absence-rejected{
+    background:#d9534f;
+}
+
+.absence-default{
+    background:#777;
+}

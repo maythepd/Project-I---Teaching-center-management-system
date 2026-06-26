@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View post</title>
+
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{url_for('static',filename='navbar.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='toast.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='info.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='table.css')}}">
+</head>
+<body>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    
+    <nav class="navbar">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <a class="navbar-brand" href="#">TRUNG TÂM A+</a>
+            </div>
+            <ul class="nav navbar-nav">
+                <li>
+                    <a href="{{url_for('teacher.teacher_page')}}">Trang thông báo</a>
+                </li>
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Thời khóa biểu
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('teacher.teacher_calendar_page')}}">Lịch dạy</a></li>
+                    <li><a href="{{url_for('teacher.teacher_class_page')}}">Lớp của tôi</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="{{url_for('teacher.teacher_open_class_page')}}">Lớp còn trống</a>
+                </li>
+            </ul>
+                
+            <ul class="nav navbar-nav navbar-right">
+                <li class="dropdown active">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#"><span class="glyphicon glyphicon-user"></span>Welcome {{session.username}}
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('teacher.teacher_info_page')}}">Thông tin</a></li>
+                    <li><a href="{{url_for('edit.edit_password_page',next=request.url)}}">Đổi mật khẩu</a></li>
+                    <li><a href="{{url_for('logout.logout_page')}}">Đăng xuất</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="all">
+        <div>Id giáo viên: {{t.teacher_id}}</div>
+        <div>Tên giáo viên: {{t.teacher_name}}</div>
+        <div>Ngày sinh: {{t.dob}}</div>
+        <div>Giới tính: {{t.gender}}</div>
+        <div>SĐT: {{t.phone_number}}</div>
+        <div>Email: {{t.email}}</div>
+        <div>Số năm làm việc: {{t.teaching_year}}</div>
+        <div>Id tài khoản: {{t.teacher_acc}}</div>
+        <div>Trạng thái: {{t.teacher_status}}</div>
+        <div>Bậc: {{t.teacher_level_name}}</div>
+    </div>
+    <div style="margin-top:10px;margin-left:5%;margin-bottom:10px;">
+    <a href="{{url_for('teacher.edit_teacher_info_page')}}" style="padding:5px;font-size:16px;color:#253b80;border-radius:5px;background-color:#fff;border-color:#7b8eca;border:1px solid">
+        Cập nhật thông tin
+    </a>
+    </div>
+
+    <h3 style="margin-left:5%">Bảng lương tháng {{month}}/{{year}}</h3>
+
+    <div class="table-wrap">
+    <table class="data-table">
+        <tr>
+            <th>Ngày học</th>
+            <th>Lớp</th>
+            <th>Thời gian</th>
+            <th>Sĩ số lớp hôm đó</th>
+            <th>Số học sinh đi học</th>
+            <th>Lương</th>
+            <th>Trạng thái</th>
+        </tr>
+
+        {% for r in salary_rows %}
+        <tr>
+            <td>{{r.study_date}}</td>
+            <td>{{r.class_name}}</td>
+            <td>{{r.start_time}} - {{r.end_time}}</td>
+            <td>{{r.total_students}}</td>
+            <td>{{r.attended_students}}</td>
+            <td>{{"{:,.0f}".format(r.salary_amount)}} đ</td>
+            <td>
+                {% if r.salary_finalized %}
+                    Đã chốt
+                {% else %}
+                    Tạm tính
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+
+    <h4 style="margin-left:5%">
+        Tổng lương: {{ "{:,.0f}".format(total_salary) }} đ
+    </h4>
+
+    <div id="toast" class="toast"></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <script>
+                (function(){
+                    const flashMessages = JSON.parse('{{ messages|tojson|safe }}');
+                    
+                    flashMessages.forEach(([category, message]) => {
+                        showToast(message, category);
+                    });
+                })();
+            </script>
+        {% endif %}
+    {% endwith %}
+</body>
+</html>

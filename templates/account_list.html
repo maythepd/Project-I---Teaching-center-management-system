@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin</title>
+
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{url_for('static',filename='navbar.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='toast.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='table.css')}}">
+</head>
+<body>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    
+    <nav class="navbar">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <a class="navbar-brand" href="#">TRUNG TÂM A+</a>
+            </div>
+            <ul class="nav navbar-nav">
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Thông báo
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('admin.admin_page')}}">Trang thông báo</a></li>
+                    <li><a href="{{url_for('admin.add_admin_post_page')}}">Đăng thông báo</a></li>
+                    <li><a href="{{url_for('admin.edit_admin_post_page')}}">Chỉnh sửa thông báo</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Quản lý lớp
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('admin.admin_class_page')}}">Danh sách lớp</a></li>
+                    <li><a href="{{url_for('admin.admin_student_page')}}">Danh sách học sinh</a></li>
+                    <li><a href="{{url_for('admin.admin_teacher_page')}}">Danh sách giáo viên</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown active">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Quản lý tài khoản
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('admin.account_list_page')}}">Danh sách tài khoản</a></li>
+                    <li><a href="{{url_for('admin.add_account_page')}}">Thêm tài khoản</a></li>
+                    </ul>
+                </li>
+                <li><a href="{{url_for('admin.admin_open_class_page')}}">Lớp còn trống</a></li>
+                <li><a href="{{url_for('admin.admin_global_var_page')}}">Cài đặt hệ thống</a></li>
+            </ul>
+                
+            <ul class="nav navbar-nav navbar-right">
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#"><span class="glyphicon glyphicon-user"></span>Welcome {{session.username}}
+                    <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                    <li><a href="{{url_for('edit.edit_password_page',next=request.url)}}">Đổi mật khẩu</a></li>
+                    <li><a href="{{url_for('logout.logout_page')}}">Đăng xuất</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div style="margin-top:10px;margin-left:5%;margin-bottom:10px;">
+    <a href="{{url_for('export.export_excel_account')}}" style="padding:5px;font-size:16px;color:#253b80;border-radius:5px;background-color:#fff;border-color:#7b8eca;border:1px solid">
+        Xuất file ra Excel
+    </a>
+    </div>
+    
+    <div class="table-wrap">
+    <table class="data-table">
+        <tr>
+            <th>Id</th>
+            <th>Tên tài khoản</th>
+            <th>Quyền truy cập</th>
+            <th>Id người dùng</th>
+            <th>Trạng thái</th>
+            <th>Đổi trạng thái</th>
+        </tr>
+        <form action="{{url_for('admin.account_list_page')}}" method="get">
+            <tr>
+                <td><input type="number" name="account_id" placeholder="Tìm theo id"></td>
+                <td><input type="text" name="username" placeholder="Tìm theo tên"></td>
+                <td>
+                    <select name="account_type">
+                        <option value="">Tìm theo quyền truy cập</option>
+                        <option value="admin">Admin</option>
+                        <option value="teacher">Teacher</option>
+                        <option value="student">Student</option>
+                    </select>
+                </td>
+                <td></td>
+                <td>
+                    <select name="account_status">
+                        <option value="">Tìm trạng thái</option>
+                        <option value="Hoạt động">Hoạt động</option>
+                        <option value="Khóa">Khóa</option>
+                    </select>
+                </td>
+                <td></td>
+                <td><button type="submit">Tìm</button></td>
+            </tr>
+        </form>
+        {%for acc in accounts%}
+        <tr>
+            <td>{{acc.account_id}}</td>
+            <td>{{acc.username}}</td>
+            <td>{{acc.account_type}}</td>
+            <td class="{% if acc.assigned==0%}highlight{%endif%}">{{acc.assigned}}</td>
+            <td>{{acc.account_status}}</td>
+            <td>
+                <form method="POST" action="{{url_for('admin.update_account_status')}}">
+                    <input type="hidden" name="account_id" value="{{acc.account_id}}">
+                    <select name="account_status">
+                        <option value="Hoạt động" {% if acc.account_status=="Hoạt động" %}selected{% endif %}>Hoạt động</option>
+                        <option value="Khóa" {% if acc.account_status=="Khóa" %}selected{% endif %}>Khóa</option>
+                    </select>
+                    <button type="submit">Lưu</button>
+                </form>
+            </td>
+        </tr>
+        {%endfor%}
+    </table>
+    </div>
+    
+    <div id="toast" class="toast"></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <script>
+                (function(){
+                    const flashMessages = JSON.parse('{{ messages|tojson|safe }}');
+                    
+                    flashMessages.forEach(([category, message]) => {
+                        showToast(message, category);
+                    });
+                })();
+            </script>
+        {% endif %}
+    {% endwith %}
+
+</body>
+</html>
